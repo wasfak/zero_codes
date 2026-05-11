@@ -4,10 +4,23 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { toast } from "sonner";
 import {
-  Search, Loader2, Calendar, Hash, Type,
-  ChevronUp, ChevronDown, ChevronsUpDown, PackageCheck,
+  Search,
+  Loader2,
+  Calendar,
+  Hash,
+  Type,
+  ChevronUp,
+  ChevronDown,
+  ChevronsUpDown,
+  PackageCheck,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -34,26 +47,34 @@ interface Entry {
   order: OrderState | null;
 }
 
-const NUMERIC_KEYS = new Set<ColumnKey>(["ord", "main", "day55", "branches", "day120"]);
+const NUMERIC_KEYS = new Set<ColumnKey>([
+  "ord",
+  "main",
+  "day55",
+  "branches",
+  "day120",
+]);
 
 // Column widths — name is wide, numbers are compact
 const COL_W: Record<ColumnKey | "batchDate" | "order", number> = {
-  ex:       56,
-  cod:      90,
-  name:     280,
-  ord:      72,
+  ex: 56,
+  cod: 90,
+  name: 280,
+  ord: 72,
   supplier: 170,
-  main:     82,
-  day55:    82,
+  main: 82,
+  day55: 82,
   branches: 82,
-  day120:   95,
+  day120: 95,
   batchDate: 100,
-  order:     190,
+  order: 190,
 };
 
 function fmtDate(iso: string) {
   return new Date(iso).toLocaleDateString(undefined, {
-    year: "numeric", month: "short", day: "numeric",
+    year: "numeric",
+    month: "short",
+    day: "numeric",
   });
 }
 
@@ -62,18 +83,38 @@ function fmtNum(n: number | null | undefined) {
   return parseFloat(n.toFixed(2)).toLocaleString();
 }
 
-function SortIcon({ col, sortCol, sortDir }: { col: string; sortCol: string | null; sortDir: SortDir }) {
-  if (sortCol !== col) return <ChevronsUpDown className="inline ml-0.5 h-3 w-3 opacity-25" />;
-  return sortDir === "asc"
-    ? <ChevronUp className="inline ml-0.5 h-3 w-3 text-primary" />
-    : <ChevronDown className="inline ml-0.5 h-3 w-3 text-primary" />;
+function SortIcon({
+  col,
+  sortCol,
+  sortDir,
+}: {
+  col: string;
+  sortCol: string | null;
+  sortDir: SortDir;
+}) {
+  if (sortCol !== col)
+    return <ChevronsUpDown className="inline ml-0.5 h-3 w-3 opacity-25" />;
+  return sortDir === "asc" ? (
+    <ChevronUp className="inline ml-0.5 h-3 w-3 text-primary" />
+  ) : (
+    <ChevronDown className="inline ml-0.5 h-3 w-3 text-primary" />
+  );
 }
 
 function ColHead({
-  label, col, sortCol, sortDir, onSort, width,
+  label,
+  col,
+  sortCol,
+  sortDir,
+  onSort,
+  width,
 }: {
-  label: string; col: string; sortCol: string | null;
-  sortDir: SortDir; onSort: (c: string) => void; width: number;
+  label: string;
+  col: string;
+  sortCol: string | null;
+  sortDir: SortDir;
+  onSort: (c: string) => void;
+  width: number;
 }) {
   return (
     <div
@@ -131,7 +172,9 @@ export default function RecordsClient() {
     }
   };
 
-  useEffect(() => { fetchEntries(); }, []); // eslint-disable-line
+  useEffect(() => {
+    fetchEntries();
+  }, []); // eslint-disable-line
 
   const handleSort = (col: string) => {
     if (sortCol === col) {
@@ -151,11 +194,12 @@ export default function RecordsClient() {
   const sortedEntries = useMemo(() => {
     if (!sortCol) return filteredEntries;
     return [...filteredEntries].sort((a, b) => {
-      const av = (a as Record<string, unknown>)[sortCol];
-      const bv = (b as Record<string, unknown>)[sortCol];
+      const av = (a as unknown as Record<string, unknown>)[sortCol];
+      const bv = (b as unknown as Record<string, unknown>)[sortCol];
 
       if (sortCol === "batchDate") {
-        const diff = new Date(av as string).getTime() - new Date(bv as string).getTime();
+        const diff =
+          new Date(av as string).getTime() - new Date(bv as string).getTime();
         return sortDir === "asc" ? diff : -diff;
       }
       if (sortCol === "orderedAt") {
@@ -169,15 +213,19 @@ export default function RecordsClient() {
         const bn = (bv ?? -Infinity) as number;
         return sortDir === "asc" ? an - bn : bn - an;
       }
-      const cmp = String(av ?? "").toLowerCase().localeCompare(
-        String(bv ?? "").toLowerCase(), undefined, { numeric: true }
-      );
+      const cmp = String(av ?? "")
+        .toLowerCase()
+        .localeCompare(String(bv ?? "").toLowerCase(), undefined, {
+          numeric: true,
+        });
       return sortDir === "asc" ? cmp : -cmp;
     });
   }, [filteredEntries, sortCol, sortDir]);
 
   const onOrderChange = (entryId: string, next: OrderState | null) => {
-    setEntries((prev) => prev.map((e) => (e._id === entryId ? { ...e, order: next } : e)));
+    setEntries((prev) =>
+      prev.map((e) => (e._id === entryId ? { ...e, order: next } : e)),
+    );
   };
 
   const rowVirtualizer = useVirtualizer({
@@ -187,7 +235,10 @@ export default function RecordsClient() {
     overscan: 12,
   });
 
-  const totalOrdered = useMemo(() => entries.filter((e) => e.order !== null).length, [entries]);
+  const totalOrdered = useMemo(
+    () => entries.filter((e) => e.order !== null).length,
+    [entries],
+  );
 
   // Total row width so inner divs match exactly
   const totalWidth = Object.values(COL_W).reduce((s, w) => s + w, 0);
@@ -203,7 +254,12 @@ export default function RecordsClient() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Tabs value={tab} onValueChange={(v) => { setTab(v as FilterType); }}>
+          <Tabs
+            value={tab}
+            onValueChange={(v) => {
+              setTab(v as FilterType);
+            }}
+          >
             <TabsList>
               <TabsTrigger value="date" className="gap-1.5">
                 <Calendar className="h-3.5 w-3.5" /> Date
@@ -222,15 +278,33 @@ export default function RecordsClient() {
             <TabsContent value="date" className="mt-4">
               <div className="flex flex-wrap items-end gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-muted-foreground">From</label>
-                  <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-44" />
+                  <label className="text-xs font-medium text-muted-foreground">
+                    From
+                  </label>
+                  <Input
+                    type="date"
+                    value={dateFrom}
+                    onChange={(e) => setDateFrom(e.target.value)}
+                    className="w-44"
+                  />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-muted-foreground">To</label>
-                  <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-44" />
+                  <label className="text-xs font-medium text-muted-foreground">
+                    To
+                  </label>
+                  <Input
+                    type="date"
+                    value={dateTo}
+                    onChange={(e) => setDateTo(e.target.value)}
+                    className="w-44"
+                  />
                 </div>
                 <Button onClick={fetchEntries} disabled={loading}>
-                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+                  {loading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Search className="h-4 w-4" />
+                  )}
                   Search
                 </Button>
               </div>
@@ -239,7 +313,9 @@ export default function RecordsClient() {
             <TabsContent value="code" className="mt-4">
               <div className="flex flex-wrap items-end gap-3">
                 <div className="flex-1 min-w-[240px] space-y-1.5">
-                  <label className="text-xs font-medium text-muted-foreground">Code contains</label>
+                  <label className="text-xs font-medium text-muted-foreground">
+                    Code contains
+                  </label>
                   <Input
                     placeholder="e.g. 125708"
                     value={codeValue}
@@ -248,7 +324,11 @@ export default function RecordsClient() {
                   />
                 </div>
                 <Button onClick={fetchEntries} disabled={loading}>
-                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+                  {loading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Search className="h-4 w-4" />
+                  )}
                   Search
                 </Button>
               </div>
@@ -257,7 +337,9 @@ export default function RecordsClient() {
             <TabsContent value="name" className="mt-4">
               <div className="flex flex-wrap items-end gap-3">
                 <div className="flex-1 min-w-[240px] space-y-1.5">
-                  <label className="text-xs font-medium text-muted-foreground">Name contains</label>
+                  <label className="text-xs font-medium text-muted-foreground">
+                    Name contains
+                  </label>
                   <Input
                     placeholder="e.g. OLANZAPINE"
                     value={nameValue}
@@ -266,7 +348,11 @@ export default function RecordsClient() {
                   />
                 </div>
                 <Button onClick={fetchEntries} disabled={loading}>
-                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+                  {loading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Search className="h-4 w-4" />
+                  )}
                   Search
                 </Button>
               </div>
@@ -277,8 +363,16 @@ export default function RecordsClient() {
                 <p className="text-sm text-muted-foreground">
                   Showing all items that have been marked as ordered.
                 </p>
-                <Button onClick={fetchEntries} disabled={loading} variant="outline">
-                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+                <Button
+                  onClick={fetchEntries}
+                  disabled={loading}
+                  variant="outline"
+                >
+                  {loading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Search className="h-4 w-4" />
+                  )}
                   Refresh
                 </Button>
               </div>
@@ -306,7 +400,6 @@ export default function RecordsClient() {
           */}
           <div className="overflow-auto" style={{ maxHeight: "65vh" }}>
             <div style={{ width: totalWidth, minWidth: totalWidth }}>
-
               {/* Sticky header */}
               <div className="sticky top-0 z-20 flex border-b border-neutral-800 bg-neutral-950">
                 {COLUMN_KEYS.map((k) => (
@@ -338,23 +431,39 @@ export default function RecordsClient() {
               </div>
 
               {/* Virtualized rows */}
-              <div ref={scrollRef} style={{ overflowY: "auto", overflowX: "hidden" }}>
+              <div
+                ref={scrollRef}
+                style={{ overflowY: "auto", overflowX: "hidden" }}
+              >
                 {sortedEntries.length === 0 ? (
                   <div className="flex items-center justify-center py-24 text-sm text-muted-foreground">
-                    {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                    {loading ? (
+                      <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                    ) : null}
                     {loading ? "Loading…" : "No records found"}
                   </div>
                 ) : (
-                  <div style={{ height: rowVirtualizer.getTotalSize(), position: "relative" }}>
+                  <div
+                    style={{
+                      height: rowVirtualizer.getTotalSize(),
+                      position: "relative",
+                    }}
+                  >
                     {rowVirtualizer.getVirtualItems().map((vRow) => {
                       const entry = sortedEntries[vRow.index];
                       return (
                         <div
                           key={entry._id}
                           className={`absolute left-0 flex items-center border-b border-neutral-900 hover:bg-neutral-900/60 transition-colors ${
-                            vRow.index % 2 === 0 ? "bg-transparent" : "bg-neutral-900/20"
+                            vRow.index % 2 === 0
+                              ? "bg-transparent"
+                              : "bg-neutral-900/20"
                           }`}
-                          style={{ top: vRow.start, height: vRow.size, width: totalWidth }}
+                          style={{
+                            top: vRow.start,
+                            height: vRow.size,
+                            width: totalWidth,
+                          }}
                         >
                           {/* Data columns */}
                           {COLUMN_KEYS.map((k) => {
@@ -374,8 +483,11 @@ export default function RecordsClient() {
                                 >
                                   {isNum
                                     ? fmtNum(val as number | null)
-                                    : (String(val ?? "") || <span className="text-neutral-600">—</span>)
-                                  }
+                                    : String(val ?? "") || (
+                                        <span className="text-neutral-600">
+                                          —
+                                        </span>
+                                      )}
                                 </span>
                               </div>
                             );
@@ -384,7 +496,10 @@ export default function RecordsClient() {
                           {/* Date */}
                           <div
                             className="flex-shrink-0 px-2 text-center text-xs text-muted-foreground tabular-nums"
-                            style={{ width: COL_W.batchDate, minWidth: COL_W.batchDate }}
+                            style={{
+                              width: COL_W.batchDate,
+                              minWidth: COL_W.batchDate,
+                            }}
                           >
                             {fmtDate(entry.batchDate)}
                           </div>
@@ -392,12 +507,17 @@ export default function RecordsClient() {
                           {/* Order cell */}
                           <div
                             className="flex-shrink-0 flex items-center justify-center px-2"
-                            style={{ width: COL_W.order, minWidth: COL_W.order }}
+                            style={{
+                              width: COL_W.order,
+                              minWidth: COL_W.order,
+                            }}
                           >
                             <OrderCell
                               entryId={entry._id}
                               order={entry.order}
-                              onChange={(next) => onOrderChange(entry._id, next)}
+                              onChange={(next) =>
+                                onOrderChange(entry._id, next)
+                              }
                             />
                           </div>
                         </div>
